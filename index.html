@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Prontuario — Mercatto</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;700&display=swap');
+
+  :root {
+    --bg: #0e0f13;
+    --surface: #16181f;
+    --surface2: #1e2029;
+    --border: #2a2d38;
+    --accent: #5cffb0;
+    --accent2: #ff7c5c;
+    --accent3: #7c9fff;
+    --text: #e8eaf0;
+    --muted: #7a7f96;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  header {
+    background: linear-gradient(135deg, #0e0f13 0%, #151b25 60%, #0e1a1a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 56px 48px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(92,255,176,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .doc-type {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(30px, 4vw, 48px);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 18px;
+    max-width: 820px;
+  }
+  h1 span { color: var(--accent); }
+  .subtitle {
+    color: var(--muted);
+    max-width: 760px;
+    margin-bottom: 28px;
+  }
+  .meta-pills {
+    display: flex; flex-wrap: wrap; gap: 10px;
+  }
+  .pill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 5px 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .pill.green { color: var(--accent); border-color: rgba(92,255,176,.25); }
+  .pill.orange { color: var(--accent2); border-color: rgba(255,124,92,.25); }
+  .pill.blue { color: var(--accent3); border-color: rgba(124,159,255,.25); }
+
+  .container {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 48px 32px 80px;
+  }
+  .toc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 10px;
+    padding: 28px 32px;
+    margin-bottom: 56px;
+  }
+  .toc-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+  .toc ol {
+    padding-left: 20px;
+    columns: 2;
+    gap: 28px;
+  }
+  .toc li {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 6px;
+    break-inside: avoid;
+  }
+
+  section { margin-bottom: 64px; }
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    margin: 28px 0 12px;
+  }
+  h3::before { content: '▸ '; color: var(--accent); }
+  p { color: var(--muted); margin-bottom: 12px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px 28px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+  .role-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+  }
+  .role-card.owner { border-top: 3px solid var(--accent2); }
+  .role-card.admin { border-top: 3px solid var(--accent3); }
+  .role-card.employee { border-top: 3px solid var(--accent); }
+  .role-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  ul.check { list-style: none; padding: 0; }
+  ul.check li {
+    color: var(--muted);
+    padding: 5px 0 5px 22px;
+    position: relative;
+    font-size: 14px;
+  }
+  ul.check li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    top: 7px;
+    color: var(--accent);
+  }
+
+  .callout {
+    background: rgba(92,255,176,0.04);
+    border: 1px solid rgba(92,255,176,0.2);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 20px 0;
+  }
+  .callout.warning {
+    background: rgba(255,124,92,0.04);
+    border-color: rgba(255,124,92,0.2);
+    border-left-color: var(--accent2);
+  }
+  .callout.info {
+    background: rgba(124,159,255,0.04);
+    border-color: rgba(124,159,255,0.2);
+    border-left-color: var(--accent3);
+  }
+  .callout p { margin: 0; }
+
+  .schema-block {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 24px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.8;
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  .phase {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+  }
+  .phase-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .phase-num {
+    width: 36px; height: 36px;
+    background: var(--surface2);
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace;
+    color: var(--accent);
+    font-size: 12px;
+  }
+  .phase-line {
+    width: 2px;
+    flex: 1;
+    min-height: 24px;
+    background: var(--border);
+    margin: 4px 0;
+  }
+  .phase:last-child .phase-line { display: none; }
+  .phase-content { padding: 4px 0 40px; }
+  .phase-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .phase-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent2);
+    margin-bottom: 10px;
+  }
+
+  footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 32px 48px;
+    text-align: center;
+  }
+  footer p {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  @media (max-width: 860px) {
+    .toc ol { columns: 1; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    header { padding: 36px 24px 32px; }
+    .container { padding: 32px 20px 60px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="doc-type">Documento de Proyecto · v2.0</div>
+  <h1><span>Mercatto</span> · App de Inventario, Ventas y Control Operativo para Tiendas de Abarrotes</h1>
+  <p class="subtitle">Prontuario técnico y funcional final para una aplicación Android orientada a tiendas de abarrotes y negocios similares, con control de inventario en tienda y bodega, fiado, OCR, códigos de barras, productos por peso, alertas operativas, ventas rápidas y arquitectura escalable.</p>
+  <div class="meta-pills">
+    <span class="pill green">Android + Kotlin</span>
+    <span class="pill blue">Firebase + Firestore + Room</span>
+    <span class="pill orange">OCR + Códigos + Voice Assist</span>
+    <span class="pill">Fiado / cuentas por cobrar</span>
+    <span class="pill">Tienda + Bodega</span>
+    <span class="pill">Productos por pieza y peso</span>
+    <span class="pill">Licencias por dispositivo</span>
+    <span class="pill">Stack free-first</span>
+  </div>
+</header>
+
+<div class="container">
+  <div class="toc">
+    <div class="toc-title">Contenido del documento</div>
+    <ol>
+      <li>Visión general del proyecto</li>
+      <li>Problema real que resuelve</li>
+      <li>Alcance y limitaciones</li>
+      <li>Roles de usuario y permisos</li>
+      <li>Stack tecnológico recomendado</li>
+      <li>Arquitectura de la app</li>
+      <li>Modelo de base de datos</li>
+      <li>Catálogo e inventario</li>
+      <li>Fiado y cuentas por cobrar</li>
+      <li>Ventas y caja</li>
+      <li>OCR, tickets y recepción de mercancía</li>
+      <li>Alertas, caducidad, mermas y defectos</li>
+      <li>Pantallas principales</li>
+      <li>Plan de desarrollo por fases</li>
+      <li>Pagos y enfoque free-first</li>
+      <li>Desafíos técnicos clave</li>
+      <li>Escalabilidad y siguientes pasos</li>
+    </ol>
+  </div>
+
+  <section>
+    <div class="section-label">Sección 01</div>
+    <h2>Visión general del proyecto</h2>
+    <p>Mercatto busca digitalizar la operación diaria de una tienda de abarrotes real, reduciendo libretas, capturas manuales, pérdidas por descontrol, errores de compra, desconocimiento de deuda de clientes, falta de visibilidad del inventario real y ausencia de alertas operativas.</p>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">🏪 Versión inicial</div>
+        <p>Una o varias tiendas del mismo dueño, tres roles, control de productos, inventario de tienda y bodega, fiado, ventas, OCR de tickets, alertas, reportes, licencias y operación intuitiva para usuarios poco familiarizados con tecnología.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">📈 Escalado futuro</div>
+        <p>Extensión a almacenes de proveedores, rutas, mayoristas, panel web, automatización avanzada de compras, búsquedas más rápidas y analítica consolidada multi-tienda.</p>
+      </div>
+    </div>
+    <div class="callout">
+      <p><strong>Decisión central:</strong> Mercatto no debe diseñarse como una simple app de productos. Debe modelar la operación real de la tienda: compra, venta, fiado, resurtido, caducidad, daño, faltantes y diferencias entre tienda y bodega.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">Sección 02</div>
+    <h2>Problema real que resuelve</h2>
+    <div class="grid-3">
+      <div class="card"><div class="card-title">📒 Fiado en libreta</div><p>No se sabe con precisión quién debe, cuánto debe, desde cuándo y qué compró.</p></div>
+      <div class="card"><div class="card-title">📦 Inventario opaco</div><p>No hay claridad entre lo que está exhibido en tienda y lo que sigue en bodega.</p></div>
+      <div class="card"><div class="card-title">⚠️ Resurtido reactivo</div><p>Se compra cuando “parece que falta”, no cuando los niveles mínimos realmente lo exigen.</p></div>
+      <div class="card"><div class="card-title">🧾 Recepción lenta</div><p>Los tickets de proveedor se capturan a mano y sin validación previa.</p></div>
+      <div class="card"><div class="card-title">🥛 Merma y caducidad</div><p>Se pierde dinero por productos vencidos, defectuosos o dañados sin trazabilidad.</p></div>
+      <div class="card"><div class="card-title">💸 Cobro acelerado</div><p>Una app lenta estorba en caja; la venta debe ser muy rápida o incluso asistida por voz.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">Sección 03</div>
+    <h2>Alcance y limitaciones</h2>
+    <h3>Dentro del alcance V1</h3>
+    <ul class="check">
+      <li>Sistema de licencias por dispositivo antes del acceso a la app</li>
+      <li>Autenticación por correo, PIN y biometría</li>
+      <li>Soporte multi-tienda</li>
+      <li>Catálogo de categorías, productos, marcas, proveedores y unidades</li>
+      <li>Productos por pieza, caja, kilo, litro, bulto y fracción</li>
+      <li>Inventario separado por tienda y bodega</li>
+      <li>Stock mínimo configurable por producto</li>
+      <li>Sugerencia automática de compra para el día habitual de resurtido</li>
+      <li>OCR de tickets/notas de proveedor con validación previa antes de guardar</li>
+      <li>Fiado y abonos parciales</li>
+      <li>Alertas de caducidad, bajo stock, defectos, mermas y devoluciones</li>
+      <li>Ventas rápidas con escaneo y búsqueda</li>
+      <li>Modo de venta por voz como funcionalidad opcional experimental</li>
+      <li>Reportes operativos y financieros básicos</li>
+      <li>Modo offline con Room y sincronización posterior</li>
+    </ul>
+    <h3>Fuera del alcance V1</h3>
+    <ul class="check">
+      <li>Facturación CFDI integrada</li>
+      <li>Panel web administrativo completo</li>
+      <li>IA compleja de predicción de demanda</li>
+      <li>Integración profunda con sistemas ERP externos</li>
+      <li>Automatización de voz totalmente manos libres en ambientes muy ruidosos como flujo principal</li>
+    </ul>
+    <div class="callout warning">
+      <p><strong>Importante:</strong> La función de voz sí es factible, pero no la pondría como flujo principal de caja en la primera demo. Va mejor como modo rápido opcional o modo manos ocupadas, no como reemplazo del escaneo tradicional.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">Sección 04</div>
+    <h2>Roles de usuario y permisos</h2>
+    <div class="grid-3">
+      <div class="role-card owner">
+        <div class="role-name">👑 Dueño</div>
+        <ul class="check">
+          <li>Administra tiendas, usuarios, licencias y configuración global</li>
+          <li>Ve reportes financieros, cuentas por cobrar, pérdidas y márgenes</li>
+          <li>Aprueba configuraciones sensibles y cierres</li>
+          <li>Consulta compra sugerida semanal y faltantes</li>
+          <li>Configura pagos, banco o métodos externos</li>
+        </ul>
+      </div>
+      <div class="role-card admin">
+        <div class="role-name">⚙️ Administrador</div>
+        <ul class="check">
+          <li>Gestiona catálogo, inventario, entradas, proveedores y compras</li>
+          <li>Valida OCR antes de confirmar entradas</li>
+          <li>Gestiona fiado, abonos y clientes frecuentes</li>
+          <li>Registra mermas, daños y devoluciones</li>
+          <li>Genera reportes operativos</li>
+        </ul>
+      </div>
+      <div class="role-card employee">
+        <div class="role-name">👤 Empleado</div>
+        <ul class="check">
+          <li>Vende, escanea, cobra y registra apartados/pedidos</li>
+          <li>Puede registrar entradas guiadas o sugeridas</li>
+          <li>Puede crear fiado a clientes autorizados</li>
+          <li>Ve stock disponible sin costos</li>
+          <li>No ve márgenes, costos ni reportes sensibles</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">Sección 05</div>
+    <h2>Stack tecnológico recomendado</h2>
+    <div class="card">
+      <div class="card-title">Frontend</div>
+      <ul class="check">
+        <li>Kotlin</li>
+        <li>Jetpack Compose</li>
+        <li>Navigation Compose</li>
+        <li>CameraX</li>
+        <li>BiometricPrompt</li>
+        <li>SpeechRecognizer para modo de venta por voz</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">Datos</div>
+      <ul class="check">
+        <li>Firebase Auth</li>
+        <li>Cloud Firestore</li>
+        <li>Firebase Storage</li>
+        <li>Room como caché offline</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">Especiales</div>
+      <ul class="check">
+        <li>ML Kit Text Recognition para OCR de tickets y notas</li>
+        <li>ML Kit Barcode Scanning para EAN/QR/Code128</li>
+        <li>Open Food Facts o catálogo semiautomático para prellenado cuando exista coincidencia</li>
+        <li>Licenciamiento local con token firmado y fingerprint de dispositivo</li>
+      </ul>
+    </div>
+    <div class="callout info">
+      <p><strong>Estrategia de costos:</strong> el stack base debe ser free-first. La tarjeta bancaria integrada se puede dejar como módulo posterior; para la demo son suficientes efectivo, fiado, registro manual de pago con terminal externa y cobro QR/transferencia si el negocio lo usa.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">Sección 06</div>
+    <h2>Arquitectura de la app</h2>
+    <p>Se recomienda MVVM + Clean Architecture + Hilt. La app debe estar pensada por dominios funcionales y no como una sola pantalla grande.</p>
+    <div class="schema-block">app/
+├── data/
+│   ├── local/
+│   ├── remote/
+│   ├── repository/
+│   ├── ocr/
+│   ├── barcode/
+│   ├── speech/
+│   ├── payment/
+│   └── license/
+├── domain/
+│   ├── model/
+│   ├── repository/
+│   └── usecase/
+├── ui/
+│   ├── launcher/
+│   ├── license/
+│   ├── auth/
+│   ├── dashboard/
+│   ├── catalog/
+│   ├── inventory/
+│   ├── receivables/      // fiado
+│   ├── sales/
+│   ├── purchase/
+│   ├── reports/
+│   ├── settings/
+│   └── shared/
+└── di/</div>
+    <div class="callout">
+      <p><strong>Flujo de inicio:</strong> Launcher → validación de licencia → autenticación → selección de tienda → dashboard según rol.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">Sección 07</div>
+    <h2>Modelo de base de datos</h2>
+    <p>La base debe modelar tienda, bodega, stock por ubicación, clientes de fiado, movimientos, lotes y entradas validadas.</p>
+    <div class="schema-block">users/{userId}
+  - name
+  - email
+  - role
+  - storeIds[]
+  - authMethod
+  - licensePlan
+
+stores/{storeId}
+  - name
+  - ownerId
+  - code
+  - reorderDay
+  - settings
+
+stores/{storeId}/categories/{categoryId}
+  - name
+  - icon
+  - color
+
+stores/{storeId}/products/{productId}
+  - barcode
+  - qrCode
+  - internalCode
+  - name
+  - brand
+  - categoryId
+  - saleMode: unit | weight | mixed
+  - stockStore
+  - stockWarehouse
+  - minStockStore
+  - minStockWarehouse
+  - costPrice
+  - salePrice
+  - unit: pz | kg | gr | lt | ml | bulto | caja
+  - contentPerPackage
+  - imageUrl
+  - searchableTerms[]
+  - active
+
+stores/{storeId}/product_batches/{batchId}
+  - productId
+  - quantity
+  - location: store | warehouse
+  - expiryDate
+  - supplierId
+  - purchaseDocId
+
+stores/{storeId}/inventory_movements/{movementId}
+  - productId
+  - type: entry | sale | fiado | payment_adjustment | waste | defect | transfer | return
+  - quantity
+  - unit
+  - locationFrom
+  - locationTo
+  - reason
+  - referenceId
+  - createdBy
+  - createdAt
+
+stores/{storeId}/customers/{customerId}
+  - name
+  - phone
+  - alias
+  - notes
+  - creditEnabled
+  - currentDebt
+  - debtLimit
+  - status
+
+stores/{storeId}/credit_sales/{creditSaleId}
+  - customerId
+  - total
+  - status: pending | partial | paid | overdue | cancelled
+  - createdAt
+
+stores/{storeId}/credit_sale_items/{itemId}
+  - creditSaleId
+  - productId
+  - productNameSnapshot
+  - quantity
+  - unitPrice
+  - subtotal
+
+stores/{storeId}/credit_payments/{paymentId}
+  - customerId
+  - creditSaleId
+  - amount
+  - paymentMethod
+  - createdAt
+
+stores/{storeId}/purchase_docs/{docId}
+  - supplierId
+  - source: manual | ocr | mixed
+  - imageUrl
+  - rawText
+  - status: draft | validated | applied
+  - totals
+
+stores/{storeId}/suppliers/{supplierId}
+  - name
+  - phone
+  - visitDay
+  - notes</div>
+  </section>
+
+  <section>
+    <div class="section-label">Sección 08</div>
+    <h2>Catálogo e inventario</h2>
+    <h3>Tipos de producto</h3>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Productos por pieza</div>
+        <ul class="check">
+          <li>Refrescos, galletas, frituras, latas, botellas</li>
+          <li>Descuento simple por unidad</li>
+          <li>Entrada por caja o por pieza si aplica</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">Productos por peso o fracción</div>
+        <ul class="check">
+          <li>Croquetas, longaniza, cilantro, semillas, frutas o similares</li>
+          <li>Venta por kilo, gramos o monto convertido a peso</li>
+          <li>Puede existir stock base por bulto y conversión a kilos disponibles</li>
+        </ul>
+      </div>
+    </div>
+    <h3>Inventario por ubicación</h3>
+    <ul class="check">
+      <li>Cada producto debe tener stock en tienda y stock en bodega por separado</li>
+      <li>Debe existir transferencia entre bodega y tienda</li>
+      <li>La venta descuenta primero de tienda</li>
+      <li>El resurtido interno mueve producto de bodega a tienda</li>
+    </ul>
+    <h3>Stock mínimo y lista sugerida de compra</h3>
+    <ul class="check">
+      <li>Se configura mínimo por producto</li>
+      <li>La app calcula faltantes y genera lista sugerida</li>
+      <li>Se puede filtrar por proveedor o día de compra</li>
+      <li>Se debe mostrar cuánto falta en tienda y cuánto hay todavía en bodega</li>
+    </ul>
+    <div class="callout info">
+      <p><strong>Carga inicial del catálogo:</strong> combinar cuatro métodos: alta manual, escaneo de código con prellenado si hay coincidencia externa, importación CSV/Excel y OCR asistido de tickets de compra. Así se evita capturar 10,000 productos completamente a mano.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">Sección 09</div>
+    <h2>Fiado y cuentas por cobrar</h2>
+    <p>Este módulo es obligatorio porque modela una práctica real de muchas tiendas: vender sin cobro inmediato a clientes conocidos.</p>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Cliente de fiado</div>
+        <ul class="check">
+          <li>Nombre, alias, teléfono, notas y estado</li>
+          <li>Límite de crédito opcional</li>
+          <li>Saldo actual y último abono</li>
+          <li>Historial de compras a crédito</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">Venta fiada</div>
+        <ul class="check">
+          <li>Se registra como venta sin ingreso inmediato</li>
+          <li>Sí descuenta inventario al momento de entregarse</li>
+          <li>Genera deuda, no ingreso de caja</li>
+          <li>Permite abonos parciales y liquidación total</li>
+        </ul>
+      </div>
+    </div>
+    <h3>Consulta de deuda</h3>
+    <ul class="check">
+      <li>Búsqueda por nombre, alias o teléfono</li>
+      <li>Vista por cliente con total adeudado</li>
+      <li>Detalle por fechas y productos entregados</li>
+      <li>Estado: al corriente, con abonos, vencido o pagado</li>
+    </ul>
+    <div class="callout warning">
+      <p><strong>Regla contable:</strong> una venta fiada no debe sumarse como efectivo cobrado. Debe separarse entre “ventas entregadas” y “cobranza realizada”.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">Sección 10</div>
+    <h2>Ventas y caja</h2>
+    <h3>Modos de venta</h3>
+    <ul class="check">
+      <li>Escaneo por código de barras</li>
+      <li>Búsqueda rápida por nombre o alias comercial</li>
+      <li>Venta manual de producto por peso o monto</li>
+      <li>Venta a crédito/fiado</li>
+      <li>Pedido anticipado o apartado</li>
+    </ul>
+    <h3>Modo de venta rápida por voz</h3>
+    <div class="card">
+      <p>La idea es útil, pero debe diseñarse como ayuda complementaria. Flujo sugerido: el usuario activa “modo voz”, dicta “agrega Coca-Cola 600”, “agrega galletas María”, “cerrar venta”. La app interpreta, busca coincidencias y muestra confirmación visual antes del cobro.</p>
+      <ul class="check">
+        <li>Beneficio: manos más libres y menor navegación</li>
+        <li>Riesgo: ruido ambiente, pronunciación, nombres duplicados</li>
+        <li>Costo: puede implementarse con APIs Android/Google sin costo directo</li>
+        <li>Recomendación: V2 experimental, no V1 crítica</li>
+      </ul>
+    </div>
+    <h3>Métodos de cobro</h3>
+    <ul class="check">
+      <li>Efectivo</li>
+      <li>Fiado</li>
+      <li>Transferencia o QR</li>
+      <li>Tarjeta con terminal externa y registro manual</li>
+      <li>Integración SDK posterior si el negocio la necesita</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="section-label">Sección 11</div>
+    <h2>OCR, tickets y recepción de mercancía</h2>
+    <p>El OCR no debe guardar directamente a base de datos sin revisión. Debe pasar por una etapa de validación humana.</p>
+    <ul class="check">
+      <li>Tomar foto del ticket o nota</li>
+      <li>Extraer texto con OCR</li>
+      <li>Detectar proveedor, productos, cantidades y totales</li>
+      <li>Mostrar propuesta editable</li>
+      <li>Mapear cada renglón contra producto existente o sugerir alta</li>
+      <li>Solo después de validar, aplicar entrada al inventario</li>
+    </ul>
+    <div class="callout info">
+      <p><strong>Flujo correcto:</strong> OCR → borrador → revisión humana → confirmación → movimiento de entrada. Nunca OCR → guardado automático.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">Sección 12</div>
+    <h2>Alertas, caducidad, mermas y defectos</h2>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Caducidad</div>
+        <ul class="check">
+          <li>Registro por lote cuando aplique</li>
+          <li>Alertas de mañana, 3 días, 7 días o personalizadas</li>
+          <li>Reporte de valor en riesgo por caducidad</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">Merma / defectos</div>
+        <ul class="check">
+          <li>Producto dañado, echado a perder, abierto, roto o defectuoso</li>
+          <li>Motivo obligatorio y evidencia opcional con foto</li>
+          <li>Descuento de stock y trazabilidad</li>
+        </ul>
+      </div>
+    </div>
+    <h3>Alertas operativas</h3>
+    <ul class="check">
+      <li>Stock bajo en tienda</li>
+      <li>Stock bajo total</li>
+      <li>Producto solo en bodega y no en exhibición</li>
+      <li>Clientes con deuda alta</li>
+      <li>Proveedor pendiente de validar</li>
+      <li>Lotes próximos a vencer</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="section-label">Sección 13</div>
+    <h2>Pantallas principales</h2>
+    <div class="grid-3">
+      <div class="card"><div class="card-title">🔐 Acceso</div><ul class="check"><li>Launcher</li><li>Licencia</li><li>Login</li><li>PIN/Biométrico</li><li>Selección de tienda</li></ul></div>
+      <div class="card"><div class="card-title">🏠 Dashboard</div><ul class="check"><li>Alertas</li><li>Stock bajo</li><li>Cobranza pendiente</li><li>Entradas por validar</li></ul></div>
+      <div class="card"><div class="card-title">📚 Catálogo</div><ul class="check"><li>Categorías</li><li>Productos</li><li>Búsqueda</li><li>Alta manual / escaneo</li></ul></div>
+      <div class="card"><div class="card-title">📦 Inventario</div><ul class="check"><li>Tienda</li><li>Bodega</li><li>Transferencias</li><li>Movimientos</li></ul></div>
+      <div class="card"><div class="card-title">🧾 Recepción</div><ul class="check"><li>OCR ticket</li><li>Revisión</li><li>Confirmación</li><li>Entrada aplicada</li></ul></div>
+      <div class="card"><div class="card-title">💳 Venta</div><ul class="check"><li>Escaneo</li><li>Carrito</li><li>Voz opcional</li><li>Cobro / fiado</li></ul></div>
+      <div class="card"><div class="card-title">👥 Fiado</div><ul class="check"><li>Clientes</li><li>Deudas</li><li>Abonos</li><li>Historial</li></ul></div>
+      <div class="card"><div class="card-title">⚠️ Alertas</div><ul class="check"><li>Caducidad</li><li>Merma</li><li>Defectos</li><li>Bajo stock</li></ul></div>
+      <div class="card"><div class="card-title">📊 Reportes</div><ul class="check"><li>Ventas</li><li>Cobranza</li><li>Compras</li><li>Pérdidas</li></ul></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">Sección 14</div>
+    <h2>Plan de desarrollo por fases</h2>
+    <div class="phase">
+      <div class="phase-left"><div class="phase-num">01</div><div class="phase-line"></div></div>
+      <div class="phase-content"><div class="phase-title">Base técnica</div><div class="phase-time">Semana 1–2</div><p>Arquitectura, dependencias, navegación, licencia, launcher, auth y roles.</p></div>
+    </div>
+    <div class="phase">
+      <div class="phase-left"><div class="phase-num">02</div><div class="phase-line"></div></div>
+      <div class="phase-content"><div class="phase-title">Catálogo e inventario</div><div class="phase-time">Semana 3–5</div><p>Categorías, productos, códigos, tienda/bodega, stock mínimo y movimientos básicos.</p></div>
+    </div>
+    <div class="phase">
+      <div class="phase-left"><div class="phase-num">03</div><div class="phase-line"></div></div>
+      <div class="phase-content"><div class="phase-title">Fiado y ventas</div><div class="phase-time">Semana 6–8</div><p>Clientes, deuda, abonos, carrito, cobro y venta rápida.</p></div>
+    </div>
+    <div class="phase">
+      <div class="phase-left"><div class="phase-num">04</div><div class="phase-line"></div></div>
+      <div class="phase-content"><div class="phase-title">OCR y entradas</div><div class="phase-time">Semana 9–10</div><p>Ticket OCR, revisión, aplicación y relación con proveedores.</p></div>
+    </div>
+    <div class="phase">
+      <div class="phase-left"><div class="phase-num">05</div><div class="phase-line"></div></div>
+      <div class="phase-content"><div class="phase-title">Alertas y reportes</div><div class="phase-time">Semana 11–12</div><p>Caducidades, mermas, listas sugeridas de compra y reportes básicos.</p></div>
+    </div>
+    <div class="phase">
+      <div class="phase-left"><div class="phase-num">06</div><div class="phase-line"></div></div>
+      <div class="phase-content"><div class="phase-title">Optimización</div><div class="phase-time">Semana 13+</div><p>Modo voz, mejoras de UX, importación masiva y endurecimiento de offline/sync.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">Sección 15</div>
+    <h2>Pagos y enfoque free-first</h2>
+    <p>El objetivo es que la demo y la primera operación no dependan de un proveedor costoso o complejo.</p>
+    <ul class="check">
+      <li>Efectivo y fiado deben existir desde V1</li>
+      <li>Transferencia/QR puede manejarse como método de pago registrado</li>
+      <li>Tarjeta puede registrarse como pago hecho en terminal externa al inicio</li>
+      <li>La integración SDK de cobro se deja como módulo posterior</li>
+      <li>MercadoPago o equivalente solo cuando el negocio valide el flujo y justifique la comisión</li>
+    </ul>
+    <div class="callout info">
+      <p><strong>Recomendación:</strong> para la demo, priorizar registro y conciliación del pago, no necesariamente el procesamiento del pago dentro de la app.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">Sección 16</div>
+    <h2>Desafíos técnicos clave</h2>
+    <ul class="check">
+      <li>Hacer la app muy rápida para no estorbar en caja</li>
+      <li>Modelar productos por pieza y por peso sin confundir al usuario</li>
+      <li>Separar correctamente tienda y bodega</li>
+      <li>Evitar inconsistencias offline/online</li>
+      <li>Diseñar OCR útil aunque los tickets vengan sucios o mal alineados</li>
+      <li>Construir búsqueda tolerante para catálogos grandes</li>
+      <li>Evitar que la gestión de fiado se vuelva otra “libreta digital” sin control real</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="section-label">Sección 17</div>
+    <h2>Escalabilidad y siguientes pasos</h2>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">V2 Operativa</div>
+        <ul class="check">
+          <li>Panel web para dueño</li>
+          <li>Importación masiva profesional</li>
+          <li>Búsqueda avanzada</li>
+          <li>Notificaciones push</li>
+          <li>Compras sugeridas por historial</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">V3 Comercial</div>
+        <ul class="check">
+          <li>Integración de cobro dentro de app</li>
+          <li>Facturación</li>
+          <li>Programa de clientes frecuentes</li>
+          <li>Analítica más profunda</li>
+          <li>Expansión a almacenes y mayoristas</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout">
+      <p><strong>Recomendación final:</strong> la primera demo debe enfocarse en 5 cosas: acceso con licencia, catálogo, inventario tienda/bodega, fiado y venta rápida. Eso ya valida si Mercatto resuelve un problema real.</p>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <p>Mercatto · Prontuario final v2.0 · Android + Kotlin + Firebase + Room · 2026</p>
+</footer>
+</body>
+</html>
